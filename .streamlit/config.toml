@@ -1,0 +1,7 @@
+[server]
+# Only this laptop can open the page, not others on the same network.
+address = "localhost"
+headless = true
+
+[browser]
+gatherUsageStats = false

@@ -1,0 +1,69 @@
+"""The chat page, with Pinecone and Gemini replaced by stand-ins."""
+import io
+
+import pytest
+from PIL import Image
+from streamlit.testing.v1 import AppTest
+
+import ingest
+import rag.answer
+import rag.config
+import rag.jobs
+
+APP = str(rag.config.ROOT / "app.py")
+
+
+def job(job_id, title, score):
+    return {"job_id": job_id, "title": title, "price": 450.0, "price_type": "Quoted", "vat": "",
+            "score": score, "files": []}
+
+
+@pytest.fixture
+def calls(monkeypatch):
+    seen = {}
+
+    class FakeAnswerer:
+        def __init__(self, *args):
+            pass
+
+        def job_answer(self, question, photos, matches, folder, history):
+            seen.update(question=question, photos=photos, matches=matches, history=history)
+            return "About a day."
+
+    config = type("Config", (), {"gemini_api_key": "x", "answer_model": "x"})()
+    monkeypatch.setattr(rag.config, "load_config", lambda: config)
+    monkeypatch.setattr(ingest, "connect", lambda: (None, None))
+    monkeypatch.setattr(rag.answer, "Answerer", FakeAnswerer)
+    monkeypatch.setattr(rag.jobs, "find_jobs",
+                        lambda *args: [job("patio", "Patio", 0.6), job("oak", "Oak", 0.59)])
+    return seen
+
+
+def photo():
+    buffer = io.BytesIO()
+    Image.new("RGB", (8, 8), "green").save(buffer, "JPEG")
+    return buffer.getvalue()
+
+
+def test_follow_up_keeps_the_photo_and_its_job(calls):
+    app = AppTest.from_file(APP, default_timeout=30)
+    app.session_state["chat"] = [{"question": "", "photos": [photo()], "answer": "Like the oak job.",
+                                  "cards": [job("oak", "Oak", 0.98)], "more": []}]
+    app.run()
+    app.chat_input[0].set_value("How long would it take?").run()
+
+    assert not app.exception
+    assert [match["job_id"] for match in calls["matches"]] == ["oak", "patio"]
+    assert calls["photos"] and calls["history"] == [("", "Like the oak job.")]
+    turn = app.session_state["chat"][-1]
+    assert turn["cards"] == [] and [match["job_id"] for match in turn["more"]] == ["patio"]
+
+
+def test_first_question_shows_matching_jobs_and_no_cost(calls):
+    app = AppTest.from_file(APP, default_timeout=30)
+    app.run()
+    app.chat_input[0].set_value("Have you laid patios?").run()
+
+    assert not app.exception
+    assert [match["job_id"] for match in app.session_state["chat"][-1]["cards"]] == ["patio", "oak"]
+    assert not [heading for heading in app.subheader if "Expected cost" in heading.value]

@@ -1,0 +1,9 @@
+.env
+.venv/
+__pycache__/
+media/
+# Photos kept on this laptop only
+tree-images/
+
+# Old search questions that describe personal files
+eval_rag.py
