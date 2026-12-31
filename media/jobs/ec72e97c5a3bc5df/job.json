@@ -1,0 +1,19 @@
+{
+  "title": "Copper beech felling, Farnham",
+  "work_types": [
+    "Tree felling"
+  ],
+  "description": "Dismantled and felled an 11 m copper beech in sections, with a mixed hedge behind. Logs and brash removed and the lawn raked. The stump was left in the ground, cut low.",
+  "species": "Copper beech",
+  "size": "About 11 m tall",
+  "access": "Moderate",
+  "crew": 3,
+  "days": 1.0,
+  "price": 1150.0,
+  "price_type": "Charged",
+  "vat": "Includes VAT",
+  "completed": "2025-12-09",
+  "area": "Farnham",
+  "notes": "Stump grinding not included in this price. Narrow side passage, so brash was carried out to the chipper by hand.",
+  "job_id": "ec72e97c5a3bc5df"
+}

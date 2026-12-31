@@ -1,0 +1,20 @@
+{
+  "title": "Beech ivy removal, Alton",
+  "work_types": [
+    "Pruning",
+    "Garden maintenance"
+  ],
+  "description": "Cut and stripped dense ivy from the trunk of an 11 m beech, beside the fence, with the neighbouring house behind. Severed the stems at the base and cleared them so the bark can be inspected.",
+  "species": "Beech. Ivy",
+  "size": "About 11 m tall",
+  "access": "Moderate",
+  "crew": 2,
+  "days": 0.5,
+  "price": 240.0,
+  "price_type": "Charged",
+  "vat": "Includes VAT",
+  "completed": "2026-11-03",
+  "area": "Alton",
+  "notes": "Trunk checked afterwards; bark sound. Ivy taken away as green waste. Narrow side passage, so brash was carried out to the chipper by hand.",
+  "job_id": "2abc62f09acdc9d8"
+}

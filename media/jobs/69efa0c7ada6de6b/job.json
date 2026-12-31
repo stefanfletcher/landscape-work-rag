@@ -1,0 +1,19 @@
+{
+  "title": "Sycamore felling, Aldershot",
+  "work_types": [
+    "Tree felling"
+  ],
+  "description": "Dismantled and felled a 10 m sycamore in sections, in front of a panel fence. Logs and brash removed and the lawn raked. The stump was left in the ground, cut low.",
+  "species": "Sycamore",
+  "size": "About 10 m tall",
+  "access": "Moderate",
+  "crew": 3,
+  "days": 1.0,
+  "price": 890.0,
+  "price_type": "Charged",
+  "vat": "Includes VAT",
+  "completed": "2026-01-14",
+  "area": "Aldershot",
+  "notes": "Stump grinding not included in this price. Narrow side passage, so brash was carried out to the chipper by hand.",
+  "job_id": "69efa0c7ada6de6b"
+}

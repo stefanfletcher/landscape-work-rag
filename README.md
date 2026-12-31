@@ -9,6 +9,12 @@ after photos and what they cost.
 It is a local project for trying out retrieval augmented generation with Gemini Embedding 2
 and Pinecone.
 
+## Sample data
+
+The 50 jobs are made up for testing: before and after pictures in `tree-images`, videos for the
+first ten, and their details in `tree-images/job-details.csv`. The pictures in
+`tree-images/test-before` are kept out of the catalogue, to try the search with.
+
 ## Run it
 
 Put your own `GEMINI_API_KEY` and `PINECONE_API_KEY` in a file named `.env`, then:

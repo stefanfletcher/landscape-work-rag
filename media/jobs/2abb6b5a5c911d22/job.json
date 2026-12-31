@@ -1,0 +1,20 @@
+{
+  "title": "Sycamore pollard, Reading",
+  "work_types": [
+    "Pruning",
+    "Crown reduction"
+  ],
+  "description": "Pollarded a 9 m sycamore, taking the crown back to a framework of main limbs, beside the fence, with the neighbouring house behind. New shoots will grow from the pollard points.",
+  "species": "Sycamore",
+  "size": "About 9 m tall",
+  "access": "Difficult",
+  "crew": 3,
+  "days": 1.0,
+  "price": 710.0,
+  "price_type": "Charged",
+  "vat": "Includes VAT",
+  "completed": "2026-02-03",
+  "area": "Reading",
+  "notes": "Best repeated every two to four years to keep it manageable. No side access; everything came out through the garage and was barrowed to the road.",
+  "job_id": "2abb6b5a5c911d22"
+}

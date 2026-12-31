@@ -1,0 +1,19 @@
+{
+  "title": "Ash felling, Basingstoke",
+  "work_types": [
+    "Tree felling"
+  ],
+  "description": "Dismantled and felled a 9 m ash in sections, in front of a panel fence. Logs and brash removed and the lawn raked. The stump was left in the ground, cut low.",
+  "species": "Ash",
+  "size": "About 9 m tall",
+  "access": "Easy",
+  "crew": 3,
+  "days": 1.0,
+  "price": 760.0,
+  "price_type": "Charged",
+  "vat": "Includes VAT",
+  "completed": "2026-01-06",
+  "area": "Basingstoke",
+  "notes": "Stump grinding not included in this price. Van and chipper parked on the drive with a side gate straight into the garden.",
+  "job_id": "3a237c782f4e2b79"
+}

@@ -1,0 +1,19 @@
+{
+  "title": "English oak felling, Guildford",
+  "work_types": [
+    "Tree felling"
+  ],
+  "description": "Dismantled and felled a 13 m English oak in sections, beside the fence, with the neighbouring house behind. Logs and brash removed and the lawn raked. The stump was left in the ground, cut low.",
+  "species": "English oak",
+  "size": "About 13 m tall",
+  "access": "Difficult",
+  "crew": 3,
+  "days": 2.0,
+  "price": 1580.0,
+  "price_type": "Charged",
+  "vat": "Includes VAT",
+  "completed": "2026-01-27",
+  "area": "Guildford",
+  "notes": "Stump grinding not included in this price. No side access; everything came out through the garage and was barrowed to the road.",
+  "job_id": "aff8de14219d676f"
+}

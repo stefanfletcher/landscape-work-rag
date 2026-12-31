@@ -67,7 +67,7 @@ Run these from this folder.
 
 ## State (31 December 2026)
 
-Built and tested with made-up drawings, which were then removed. No real jobs are saved yet, so how well real photos match is not known.
+50 made-up tree jobs are loaded through the job form, the first ten with a video. Matching on the `test-before` pictures has not been measured. No real jobs are saved.
 
 ## Scope
 
