@@ -5,9 +5,9 @@ import pytest
 from PIL import Image
 from streamlit.testing.v1 import AppTest
 
-import ingest
 import rag.answer
 import rag.config
+import rag.connect
 import rag.jobs
 
 APP = str(rag.config.ROOT / "app.py")
@@ -32,7 +32,7 @@ def calls(monkeypatch):
 
     config = type("Config", (), {"gemini_api_key": "x", "answer_model": "x"})()
     monkeypatch.setattr(rag.config, "load_config", lambda: config)
-    monkeypatch.setattr(ingest, "connect", lambda: (None, None))
+    monkeypatch.setattr(rag.connect, "connect", lambda: (None, None))
     monkeypatch.setattr(rag.answer, "Answerer", FakeAnswerer)
     monkeypatch.setattr(rag.jobs, "find_jobs",
                         lambda *args: [job("patio", "Patio", 0.6), job("oak", "Oak", 0.59)])
@@ -57,6 +57,16 @@ def test_follow_up_keeps_the_photo_and_its_job(calls):
     assert calls["photos"] and calls["history"] == [("", "Like the oak job.")]
     turn = app.session_state["chat"][-1]
     assert turn["cards"] == [] and [match["job_id"] for match in turn["more"]] == ["patio"]
+
+
+def test_a_photo_match_shows_as_a_percentage(calls):
+    app = AppTest.from_file(APP, default_timeout=30)
+    app.session_state["chat"] = [{"question": "", "photos": [photo()], "answer": "",
+                                  "cards": [job("oak", "Oak", 0.996)], "more": []}]
+    app.run()
+
+    assert not app.exception
+    assert any("99% match" in text.value for text in app.markdown)
 
 
 def test_first_question_shows_matching_jobs_and_no_cost(calls):

@@ -1,11 +1,10 @@
 """Past landscaping work: streamlit run app.py"""
-from pathlib import Path
 
 import streamlit as st
 
-from ingest import connect
-from rag.answer import Answerer, label, relevant
+from rag.answer import MIN_PHOTO_MATCH, Answerer, closest, good_enough, relevant
 from rag.config import ConfigError, load_config
+from rag.connect import connect
 from rag.jobs import (ATTACHMENT_TYPES, JOBS_DIR, PHOTO_TYPES, WORK_TYPES, describe, expected_cost,
                       find_jobs, job_files, missing_fields, prepare_photo, save_job)
 
@@ -125,8 +124,10 @@ def show_files(match: dict, key: str) -> None:
                                    key=f"{key}-{number}")
 
 
-def show_job(match: dict, key: str, details: bool = True) -> None:
-    st.markdown(f"**{match['title']}** · match score {match['score']:.3f}")
+def show_job(match: dict, key: str, photo: bool, details: bool = True) -> None:
+    # Rounded down, so only an exact copy can read 100%. Word scores are not shown as percentages.
+    score = f"{int(match['score'] * 100)}% match" if photo else f"search score {match['score']:.3f}"
+    st.markdown(f"**{match['title']}** · {score}")
     left, right = st.columns(2)
     for column, stage, caption in ((left, "before", "Before"), (right, "after", "After the work")):
         path = JOBS_DIR / match["job_id"] / f"{stage}.jpg"
@@ -150,16 +151,21 @@ def show_reply(turn: dict, number: int) -> None:
         st.markdown(turn["answer"])
     if turn.get("problem"):
         st.warning(turn["problem"])
+    photo = bool(turn["photos"])
     if turn["cards"]:
-        st.caption("Closest past jobs, best first. A higher score means a closer match; it is not "
-                   "a percentage. Prices are what those jobs were listed at, not a quote for yours.")
+        meaning = ("The percentage is how alike the photos are, not how sure we can be, and "
+                   "different work can score high too." if photo else
+                   "A higher search score means a closer match.")
+        st.caption(f"Closest past jobs, best first. {meaning} Prices are what those jobs were "
+                   "listed at, not a quote for yours.")
     for position, match in enumerate(turn["cards"]):
-        show_job(match, f"file-{number}-{position}")
+        show_job(match, f"file-{number}-{position}", photo)
     more = turn["more"]
     if more:
-        with st.expander("1 other job found" if len(more) == 1 else f"{len(more)} other jobs found"):
+        title = "1 other job found" if len(more) == 1 else f"{len(more)} other jobs found"
+        with st.expander(f"{title}, not used for the cost" if photo else title):
             for match in more:
-                show_job(match, "", details=False)
+                show_job(match, "", photo, details=False)
 
 
 def reply_to(question: str, photos: list[bytes], history: list[dict]) -> dict:
@@ -172,11 +178,19 @@ def reply_to(question: str, photos: list[bytes], history: list[dict]) -> dict:
     except Exception as error:
         turn["problem"] = f"Search failed: {error}"
         return turn
+    if photos and matches:
+        matches = good_enough(matches)
+        if not matches:
+            turn["problem"] = (f"None of our past jobs is a {MIN_PHOTO_MATCH:.0%} match or better for "
+                               "that photo, so I can't suggest a cost.")
+            return turn
     close = relevant(matches) if matches else []
     seen = {job["job_id"] for t in history for job in t["cards"]}
     fresh = [job for job in close if job["job_id"] not in seen]
     if photos:
-        turn["cards"], turn["more"] = close, matches[len(close):]
+        close = closest(matches)  # only these set the cost and reach Gemini
+        kept = {job["job_id"] for job in close}
+        turn["cards"], turn["more"] = close, [job for job in matches if job["job_id"] not in kept]
     elif earlier:
         turn["more"] = fresh  # their photo's jobs are already on screen
     else:

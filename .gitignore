@@ -3,5 +3,3 @@
 __pycache__/
 # Older pictures that no job uses
 media/trees/
-# Old search questions that describe personal files
-eval_rag.py

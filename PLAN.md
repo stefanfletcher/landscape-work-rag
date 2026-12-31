@@ -34,7 +34,7 @@ They are stored in Pinecone `jobs-files`, and the files themselves in `media/job
 | Pinecone `jobs-details` | Vector of the written details, with the same details |
 | `media/jobs/` | The two photos and a copy of the details. Pinecone does not hold picture files |
 
-The match score compares the pictures only. Price and details do not change it.
+The match score compares the pictures only. Price and details do not change it. The page shows it as a percentage (rounded down). It says how alike two photos are, not how likely the match is right. A job under 70% is not shown.
 
 ## The job form
 
@@ -51,7 +51,8 @@ Photos can be JPG, PNG, WebP or BMP. They are turned upright, shrunk to 2048 pix
 | Embeddings | `gemini-embedding-2`, 1536 numbers, cosine |
 | Database | Pinecone Starter, Documents API |
 | Written comparison | `gemini-3.5-flash-lite`, free tier |
-| Jobs used in a comparison | The closest, plus any scoring within 0.15 of it, three at most |
+| Jobs used for a photo | The closest, plus any doing the same work within 0.01 of it, three at most |
+| Jobs used for a typed question | The closest, plus any within 0.15 of it, three at most |
 
 ## Commands
 
@@ -75,7 +76,7 @@ A local, theoretical project that no customers use, run on the free tiers.
 
 ## Expected cost
 
-For an uploaded photo, the page shows the price, or price range, of the closest job and any scoring within 0.15 of it. The code works it out, not Gemini. A customer's photo is used for the search and is not added to the catalogue.
+For an uploaded photo, the page shows the price, or price range, of the closest job and any that did the same work and score within 0.01 of it. The code works it out, not Gemini. A customer's photo is used for the search and is not added to the catalogue.
 
 ## Not built
 
@@ -85,7 +86,7 @@ For an uploaded photo, the page shows the price, or price range, of the closest 
 | A picture of the customer's own garden after the work | The page shows past after photos as examples |
 | iPhone HEIC photos | Export them as JPG |
 
-`ingest.py` can still load loose files into Pinecone `library`, but the chat does not search them.
+
 
 ## Sources (checked 31 December 2026)
 

@@ -5,9 +5,7 @@ import struct
 import pytest
 from pypdf import PdfReader, PdfWriter
 
-from ingest import add_file
-from rag.split import pdf_pages, video_seconds
-from test_stage1 import FakeEmbedder, FakeStore
+from rag.split import pdf_pages, pieces_of, video_seconds
 
 
 def movie_header(seconds: int) -> bytes:
@@ -34,16 +32,10 @@ def test_video_length_is_read():
     assert video_seconds(b"not a video") is None
 
 
-def test_long_video_is_refused_before_anything_is_sent(tmp_path):
-    clip = tmp_path / "long.mp4"
-    clip.write_bytes(movie_header(121))
-    embedder = FakeEmbedder()
+def test_long_video_is_refused(tmp_path):
     with pytest.raises(ValueError, match="120 seconds"):
-        add_file(clip, embedder, FakeStore(), root=tmp_path)
-    assert embedder.calls == 0
+        pieces_of(tmp_path / "long.mp4", movie_header(121))
 
 
 def test_short_video_is_one_piece(tmp_path):
-    clip = tmp_path / "short.mp4"
-    clip.write_bytes(movie_header(17))
-    assert add_file(clip, FakeEmbedder(), FakeStore(), root=tmp_path) == 1
+    assert len(pieces_of(tmp_path / "short.mp4", movie_header(17))) == 1
