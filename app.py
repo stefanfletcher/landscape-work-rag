@@ -1,9 +1,10 @@
 """Past landscaping work: streamlit run app.py"""
+import hmac
 
 import streamlit as st
 
 from rag.answer import MIN_PHOTO_MATCH, Answerer, closest, good_enough, relevant
-from rag.config import ConfigError, load_config
+from rag.config import ConfigError, load_config, settings
 from rag.connect import connect
 from rag.jobs import (ATTACHMENT_TYPES, JOBS_DIR, PHOTO_TYPES, WORK_TYPES, describe, expected_cost,
                       find_jobs, job_files, missing_fields, prepare_photo, save_job)
@@ -103,6 +104,27 @@ def add_job_page() -> None:
     st.success(f"Saved: {job['title']}. It can take a few seconds to show up in searches.")
     for problem in problems:
         st.warning(problem)
+
+
+def may_add_jobs() -> bool:
+    """Only the owner may add jobs once the app is online."""
+    password = settings().get("APP_PASSWORD", "")
+    if not password:  # with no password set, adding works only on the owner's own computer
+        if st.get_option("server.address") == "localhost":
+            return True
+        st.title("Add a past job")
+        st.info("Adding jobs is turned off on this site.")
+        return False
+    if st.session_state.get("owner"):
+        return True
+    st.title("Add a past job")
+    typed = st.text_input("Owner password", type="password")
+    if typed and hmac.compare_digest(typed.encode(), password.encode()):
+        st.session_state["owner"] = True
+        st.rerun()
+    if typed:
+        st.error("That password is not right.")
+    return False
 
 
 def show_files(match: dict, key: str) -> None:
@@ -263,6 +285,7 @@ def chat_page() -> None:
 
 page = st.sidebar.radio("Menu", ["Chat", "Add a past job"])
 if page == "Add a past job":
-    add_job_page()
+    if may_add_jobs():
+        add_job_page()
 else:
     chat_page()

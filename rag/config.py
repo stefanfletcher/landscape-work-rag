@@ -1,4 +1,5 @@
 """Settings read from the .env file."""
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -23,12 +24,18 @@ class Config:
     answer_model: str
 
 
-def load_config(env_file: Path = ROOT / ".env") -> Config:
+def settings(env_file: Path = ROOT / ".env") -> dict[str, str]:
+    """The environment, with anything written in the .env file taking priority."""
     # utf-8-sig copes with the invisible mark Notepad can add to a file.
-    values = {k: (v or "").strip() for k, v in dotenv_values(env_file, encoding="utf-8-sig").items()}
+    values = {**os.environ, **dotenv_values(env_file, encoding="utf-8-sig")}
+    return {k: (v or "").strip() for k, v in values.items()}
+
+
+def load_config(env_file: Path = ROOT / ".env") -> Config:
+    values = settings(env_file)
     missing = [name for name in REQUIRED if not values.get(name)]
     if missing:
-        raise ConfigError(f"Add {' and '.join(missing)} to the .env file, then save it.")
+        raise ConfigError(f"Add {' and '.join(missing)} to the .env file, or to your host's environment settings.")
     return Config(
         gemini_api_key=values["GEMINI_API_KEY"],
         pinecone_api_key=values["PINECONE_API_KEY"],
