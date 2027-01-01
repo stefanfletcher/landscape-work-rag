@@ -38,8 +38,9 @@ STEPS = [
      "formal quotation."),
 ]
 LOGO = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 32" width="150" height="32">'
-        '<rect width="32" height="32" rx="8" fill="#0f766e"/><circle cx="16" cy="13" r="8" fill="#fff"/>'
-        '<rect x="14.5" y="17" width="3" height="10" rx="1.5" fill="#fff"/>'
+        '<rect width="32" height="32" rx="8" fill="#0f766e"/>'
+        # A pine in three tiers with a trunk.
+        '<path fill="#fff" d="M16 3L22 11H10ZM16 8L24 18H8ZM16 13L27 25H5ZM14 25H18V29H14Z"/>'
         '<text x="40" y="23" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="21" '
         f'font-weight="700" textLength="100" lengthAdjust="spacingAndGlyphs" fill="#134e4a">{BUSINESS_NAME}'
         '</text></svg>')
