@@ -11,9 +11,9 @@ and Pinecone.
 
 ## Sample data
 
-The 50 jobs are made up for testing: before and after pictures in `tree-images`, videos for the
-first ten, and their details in `tree-images/job-details.csv`. The pictures in
-`tree-images/test-before` are kept out of the catalogue, to try the search with.
+The 50 jobs are made up for testing: before and after pictures in `sample-data`, videos for the
+first ten, and their details in `sample-data/job-details.csv`. The pictures in
+`sample-data/test-before` are kept out of the catalogue, to try the search with.
 
 ## Online
 
