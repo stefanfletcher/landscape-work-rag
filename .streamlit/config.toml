@@ -5,3 +5,27 @@ headless = true
 
 [browser]
 gatherUsageStats = false
+
+[client]
+# Hides the developer buttons, such as Deploy. The menu keeps the light and dark choice.
+toolbarMode = "viewer"
+
+# Fonts are the ones Streamlit ships with, so nothing is fetched from elsewhere.
+[theme]
+headingFont = "serif"
+baseRadius = "0.6rem"
+buttonRadius = "full"
+
+[theme.light]
+primaryColor = "#2e6b43"
+backgroundColor = "#f6f8f4"
+secondaryBackgroundColor = "#e8eee4"
+textColor = "#1b2a21"
+borderColor = "#cdd7c9"
+
+[theme.dark]
+primaryColor = "#4c8d5c"
+backgroundColor = "#121915"
+secondaryBackgroundColor = "#1c261f"
+textColor = "#e7ede8"
+borderColor = "#314036"

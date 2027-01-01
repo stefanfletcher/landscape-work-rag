@@ -34,7 +34,7 @@ They are stored in Pinecone `jobs-files`, and the files themselves in `media/job
 | Pinecone `jobs-details` | Vector of the written details, with the same details |
 | `media/jobs/` | The two photos and a copy of the details. Pinecone does not hold picture files |
 
-The match score compares the pictures only. Price and details do not change it. The page shows it as a percentage (rounded down). It says how alike two photos are, not how likely the match is right. A job under 70% is not shown.
+The match score compares the pictures only. Price and details do not change it. The page shows it as a percentage (rounded down). It says how alike two photos are, not how likely the match is right. A job under 50% is not shown.
 
 ## The job form
 
@@ -43,6 +43,10 @@ The match score compares the pictures only. Price and details do not change it. 
 | Before photo, after photo, job name, type of work, what was done, price, quoted or charged | Plants or materials, size, access, people on site, days taken, VAT, date, area, notes |
 
 Photos can be JPG, PNG, WebP or BMP. They are turned upright, shrunk to 2048 pixels at most and saved without the phone's location data.
+
+## Page styling
+
+Colours and fonts are in `.streamlit/config.toml`. Layout is in `style.css`, which targets the keyed containers in `app.py`. Two Streamlit traps: it pulls the next line up under text, so lines can overlap in a tight container, and it sets an image caption's width on the element, so only `!important` changes it.
 
 ## Choices
 
@@ -68,7 +72,7 @@ Run these from this folder.
 
 ## State (31 December 2026)
 
-50 made-up tree jobs are loaded through the job form, the first ten with a video. Matching on the `test-before` pictures has not been measured. No real jobs are saved.
+50 made-up tree jobs are loaded through the job form, the first ten with a video. Matching on the `test-before` pictures has not been measured; one try (`image 1.jpg`, meant for crown thinning) matched an uplighting job at 82%. No real jobs are saved.
 
 ## Scope
 

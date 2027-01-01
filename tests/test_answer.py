@@ -19,6 +19,6 @@ def test_cost_uses_only_close_scores_for_the_same_work():
     assert closest([]) == []
 
 
-def test_photo_matches_under_70_percent_are_not_shown():
-    jobs = [{"score": 0.71}, {"score": 0.70}, {"score": 0.699}]
+def test_photo_matches_under_50_percent_are_not_shown():
+    jobs = [{"score": 0.51}, {"score": 0.50}, {"score": 0.499}]
     assert good_enough(jobs) == jobs[:2]

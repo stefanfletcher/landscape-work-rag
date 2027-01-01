@@ -1,0 +1,127 @@
+/* Page styling for app.py. Colours come from .streamlit/config.toml; the tints here are see-through,
+   so they work in both the light and dark theme. The st-key-* classes are the keyed containers in app.py. */
+
+.stMainBlockContainer {
+    padding-top: 4.5rem;
+    padding-bottom: 3rem;
+}
+
+.stMainBlockContainer h1 {
+    font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.5rem);
+    line-height: 1.15;
+    text-wrap: balance;
+}
+
+/* Easy reading: lines of about 75 characters at most, and small print that stays legible. */
+.stMainBlockContainer [data-testid="stMarkdownContainer"] p {
+    max-width: 75ch;
+}
+
+.stMainBlockContainer [data-testid="stCaptionContainer"] {
+    opacity: 0.8;
+}
+
+/* Chat: the reply reads as part of the page, their own message sits on the right. */
+[data-testid="stChatMessage"] {
+    background: transparent;
+    padding: 0;
+}
+
+[data-testid="stChatMessage"]:has([class*="st-key-you-"]) [data-testid^="stChatMessageAvatar"] {
+    display: none;
+}
+
+[data-testid="stChatMessage"] [class*="st-key-you-"] {
+    width: fit-content;
+    max-width: 85%;
+    margin-left: auto;
+    padding: 0.75rem 1rem;
+    border-radius: 1.1rem 1.1rem 0.25rem 1.1rem;
+    background: rgba(76, 141, 92, 0.18);
+}
+
+/* Expected cost: the answer people came for. */
+[class*="st-key-cost-"] {
+    gap: 0.35rem;
+    padding: 0.9rem 1.25rem;
+    border: 1px solid rgba(76, 141, 92, 0.55);
+    border-radius: 0.75rem;
+    background: rgba(76, 141, 92, 0.14);
+}
+
+[class*="st-key-cost-"] h3 {
+    padding: 0;
+}
+
+/* Streamlit pulls the next line up under text, which would overlap the two lines here. */
+[class*="st-key-cost-"] [data-testid="stMarkdownContainer"] {
+    margin-bottom: 0;
+}
+
+[data-testid="stChatMessage"] [data-testid="stChatMessageAvatarCustom"] {
+    background: rgba(76, 141, 92, 0.18);
+}
+
+[class*="st-key-job-"] {
+    background: color-mix(in srgb, currentColor 3%, transparent);
+}
+
+/* Before and after: one picture of the change, side by side even on a phone. */
+[class*="st-key-pair-"] [data-testid="stHorizontalBlock"] {
+    flex-wrap: nowrap;
+    gap: 3px;
+}
+
+[class*="st-key-pair-"] [data-testid="stColumn"] {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+[class*="st-key-pair-"] [data-testid="stImageContainer"] {
+    position: relative;
+}
+
+[class*="st-key-pair-"] [data-testid="stColumn"] img {
+    border-radius: 0;
+}
+
+[class*="st-key-pair-"] [data-testid="stColumn"]:first-child img {
+    border-radius: 0.6rem 0 0 0.6rem;
+}
+
+[class*="st-key-pair-"] [data-testid="stColumn"]:last-child img {
+    border-radius: 0 0.6rem 0.6rem 0;
+}
+
+[class*="st-key-pair-"] [data-testid="stImageCaption"] {
+    position: absolute;
+    left: 0.4rem;
+    bottom: 0.4rem;
+    width: max-content !important; /* Streamlit sets the width on the element itself */
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(12, 22, 15, 0.78);
+}
+
+[class*="st-key-pair-"] [data-testid="stCaptionContainer"] {
+    opacity: 1;
+}
+
+[class*="st-key-pair-"] [data-testid="stImageCaption"] p {
+    color: #fff;
+}
+
+@media (max-width: 640px) {
+    /* The avatar costs too much width on a phone. */
+    [data-testid="stChatMessage"] [data-testid^="stChatMessageAvatar"] {
+        display: none;
+    }
+
+    [data-testid="stChatMessage"] [class*="st-key-you-"] {
+        max-width: 100%;
+    }
+
+    [class*="st-key-cost-"] h3 {
+        font-size: 1.35rem;
+    }
+}

@@ -12,8 +12,8 @@ from rag.split import VIDEO_TYPES, image_for_gemini, pdf_pages
 SCORE_MARGIN = 0.15
 # Photos of different jobs score close together, so a cost is taken from a much narrower band.
 COST_MARGIN = 0.01
-# A past job is only shown for a photo if it is at least this alike (70%).
-MIN_PHOTO_MATCH = 0.70
+# A past job is only shown for a photo if it is at least this alike (50%).
+MIN_PHOTO_MATCH = 0.50
 
 def relevant(matches: list[dict]) -> list[dict]:
     """The best match and any that score close to it. `matches` is best first."""
