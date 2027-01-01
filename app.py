@@ -18,8 +18,35 @@ AVATAR = ":material/park:"
 EXAMPLES = ["What does a crown reduction cost?", "Have you felled any trees?",
             "Can you put lights in a tree?"]
 
-st.set_page_config(page_title="Past work finder", page_icon="🌿")
+# Home page. The photos are in static/, which Streamlit serves at app/static/.
+BUSINESS_NAME = "TreeMate"
+# Photo, heading, what is covered, and a description of the photo for screen readers.
+SERVICES = [
+    ("trees", "Tree surgery", "Pruning, crown reductions, felling and stump removal, planned around the "
+     "health of each tree.", "Tree surgeon in protective equipment felling a large tree"),
+    ("patio", "Patios and outdoor lighting", "Paving, paths, steps and lighting that keep the garden "
+     "usable into the evening.", "Paved seating area with hedging, a fountain and lighting at dusk"),
+    ("water", "Water features and drainage", "Ponds, waterfalls and drainage that takes surface water "
+     "where it should go.", "Pond with a stone waterfall, edged with paving and planting"),
+    ("lawn", "Lawns and maintenance", "Turfing, planted beds, hedge cutting and seasonal upkeep.",
+     "Curved lawns and planted beds around mature trees"),
+]
+STEPS = [
+    ("Upload a photo", "Show us the area of your garden you would like work on."),
+    ("Compare similar projects", "See before and after photos of comparable work."),
+    ("Receive a price guide", "Based on what those projects were priced at. It is a guide, not a "
+     "formal quotation."),
+]
+LOGO = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 32" width="150" height="32">'
+        '<rect width="32" height="32" rx="8" fill="#0f766e"/><circle cx="16" cy="13" r="8" fill="#fff"/>'
+        '<rect x="14.5" y="17" width="3" height="10" rx="1.5" fill="#fff"/>'
+        '<text x="40" y="23" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="21" '
+        f'font-weight="700" textLength="100" lengthAdjust="spacingAndGlyphs" fill="#134e4a">{BUSINESS_NAME}'
+        '</text></svg>')
+
+st.set_page_config(page_title=BUSINESS_NAME, page_icon="🌳")
 st.html(Path(__file__).with_name("style.css"))
+st.logo(LOGO, size="large")
 
 
 @st.cache_resource(show_spinner="Connecting...")
@@ -28,17 +55,19 @@ def services():
     return (*connect(), Answerer(config.gemini_api_key, config.answer_model))
 
 
-try:
-    embedder, store, answerer = services()
-except ConfigError as error:
-    st.warning(str(error))
-    st.stop()
-except Exception as error:
-    st.error(f"Could not connect to Pinecone: {error}")
+def connected():
+    """The services, or a message and a stop. The home page works without them."""
+    try:
+        return services()
+    except ConfigError as error:
+        st.warning(str(error))
+    except Exception as error:
+        st.error(f"Could not connect to Pinecone: {error}")
     st.stop()
 
 
 def add_job_page() -> None:
+    embedder, store, _ = connected()
     st.title("Add a past job")
     st.write("Fill in as much as you can. The more detail, the more useful a match will be later. "
              "Fields marked * are needed.")
@@ -152,19 +181,74 @@ def show_files(match: dict, key: str) -> None:
                                    key=f"{key}-{number}")
 
 
+def show_pair(job_id: str, key: str) -> None:
+    """A job's before and after photos, side by side."""
+    with st.container(key=f"pair-{key}"):
+        left, right = st.columns(2)
+        for column, stage, caption in ((left, "before", "Before"), (right, "after", "After the work")):
+            path = JOBS_DIR / job_id / f"{stage}.jpg"
+            if path.is_file():
+                column.image(str(path), caption=caption)
+            else:
+                column.warning(f"The {stage} photo is missing.")
+
+
+def estimate_button(key: str) -> None:
+    if st.button("Get a Free Estimate", type="primary", key=f"estimate-{key}",
+                 icon=":material/photo_camera:"):
+        st.switch_page(ESTIMATE)
+
+
+def picture(name: str, about: str, width: int, height: int, lazy: bool = True) -> str:
+    """A home page photo. Plain HTML, because st.image has no description for screen readers."""
+    loading = ' loading="lazy"' if lazy else ""
+    return (f'<img class="tm-photo" src="app/static/{name}.jpg" alt="{about}" '
+            f'width="{width}" height="{height}"{loading}>')
+
+
+def home_page() -> None:
+    with st.container(key="home"):
+        with st.container(key="hero"):
+            words, image = st.columns([5, 6], gap="large", vertical_alignment="center")
+            with words:
+                st.title("Professional landscaping and tree care", anchor=False)
+                st.markdown("From tree surgery to patios, planting and water features. Upload a photo of "
+                            "your garden to see comparable projects and what they were priced at.")
+                estimate_button("top")
+            image.html(picture("hero", "Curved paved path through flower borders to a front door",
+                               1400, 1050, lazy=False))
+
+        with st.container(key="services"):
+            st.header("Our services", anchor=False)
+            st.markdown("Tree work and landscaping, including driveways, fencing and decking.")
+            cards = "".join(
+                f'<article class="tm-card">{picture(name, about, 900, 600)}'
+                f"<div><h3>{heading}</h3><p>{covers}</p></div></article>"
+                for name, heading, covers, about in SERVICES)
+            st.html(f'<div class="tm-cards">{cards}</div>')
+
+        with st.container(key="design"):
+            image, words = st.columns([6, 5], gap="large", vertical_alignment="center")
+            image.html(picture("design", "Sloping garden with boulders, a pebble border and planting "
+                               "beside a lawn", 1200, 800))
+            with words:
+                st.header("Garden design and planting", anchor=False)
+                st.markdown("Layouts and planting plans for level and sloping gardens, including "
+                            "rockeries, gravel borders and raised beds.")
+                st.markdown("Each design starts with how you use the space and how much upkeep you want.")
+
+        with st.container(key="steps"):
+            st.header("How your free estimate works", anchor=False)
+            items = "".join(f"<li><h3>{step}</h3><p>{about}</p></li>" for step, about in STEPS)
+            st.html(f'<ol class="tm-steps">{items}</ol>')
+
+
 def show_job(match: dict, key: str, photo: bool, details: bool = True) -> None:
     # Rounded down, so only an exact copy can read 100%. Word scores are not shown as percentages.
     score = f"{int(match['score'] * 100)}% match" if photo else f"search score {match['score']:.3f}"
     with st.container(border=True, key=f"job-{key}"):
         st.markdown(f"**{match['title']}** :green-badge[{score}]")
-        with st.container(key=f"pair-{key}"):
-            left, right = st.columns(2)
-            for column, stage, caption in ((left, "before", "Before"), (right, "after", "After the work")):
-                path = JOBS_DIR / match["job_id"] / f"{stage}.jpg"
-                if path.is_file():
-                    column.image(str(path), caption=caption)
-                else:
-                    column.warning(f"The {stage} photo is missing.")
+        show_pair(match["job_id"], key)
         vat = match["vat"]
         terms = match["price_type"].lower() + (f", {vat[0].lower()}{vat[1:]}" if vat else "")
         st.markdown(f"**£{match['price']:,.2f}** {terms}")
@@ -203,6 +287,7 @@ def show_reply(turn: dict, number: int) -> None:
 
 
 def reply_to(question: str, photos: list[bytes], history: list[dict]) -> dict:
+    embedder, store, answerer = connected()
     turn = {"question": question, "photos": photos, "cards": [], "more": []}
     # A question with no photo may be a follow-up about the last photo sent.
     earlier = None if photos else next((t for t in reversed(history) if t["photos"]), None)
@@ -278,9 +363,10 @@ def answer_message(question: str, files: list, history: list[dict]) -> None:
 
 
 def chat_page() -> None:
-    st.title("Ask about your garden or outdoor space", anchor=False)
-    st.markdown("Drop in a photo of your garden or outdoor space and I'll show you similar jobs "
-                "we've done, how they turned out and what they cost. Or just ask a question.")
+    connected()  # say straight away if something is not set up
+    st.title("Get a free estimate", anchor=False)
+    st.markdown("Upload a photo of your garden or outdoor space to see comparable projects, how they "
+                "turned out and what they were priced at. You can also ask a question.")
     history = st.session_state.setdefault("chat", [])
     examples = st.empty()  # cleared as soon as a first question is asked
     asked = None
@@ -294,7 +380,7 @@ def chat_page() -> None:
         with st.chat_message("assistant", avatar=AVATAR):
             show_reply(turn, number)
 
-    message = st.chat_input("Type a question, or drop in your photos",
+    message = st.chat_input("Ask or attach a photo",
                             accept_file="multiple", file_type=PHOTO_TYPES)
     question, files = asked or "", []
     if message:
@@ -304,13 +390,15 @@ def chat_page() -> None:
         answer_message(question, files, history)
     # Drawn last, so it is there as soon as the first reply is.
     if history:
-        st.sidebar.button("Start a new chat", on_click=history.clear, icon=":material/add_comment:")
+        st.button("Start a new chat", on_click=history.clear, icon=":material/add_comment:")
 
 
-st.sidebar.markdown("### :material/park: Past work finder")
-page = st.sidebar.radio("Menu", ["Chat", "Add a past job"], label_visibility="collapsed")
-if page == "Add a past job":
+def add_page() -> None:
     if may_add_jobs():
         add_job_page()
-else:
-    chat_page()
+
+
+HOME_PAGE = st.Page(home_page, title="Home", default=True)
+ESTIMATE = st.Page(chat_page, title="Get a free estimate", url_path="estimate")
+ADD_JOB = st.Page(add_page, title="Add a past job", url_path="add-a-past-job")
+st.navigation([HOME_PAGE, ESTIMATE, ADD_JOB], position="top").run()

@@ -44,9 +44,19 @@ The match score compares the pictures only. Price and details do not change it. 
 
 Photos can be JPG, PNG, WebP or BMP. They are turned upright, shrunk to 2048 pixels at most and saved without the phone's location data.
 
+## Pages
+
+| Address | Page |
+|---|---|
+| `/` | Home page, with a "Get a Free Estimate" button. Works without Gemini or Pinecone |
+| `/estimate` | The chat |
+| `/add-a-past-job` | The job form, behind `may_add_jobs` |
+
+The business name (TreeMate) is a constant at the top of `app.py`. The site shows no contact details. The home page photos were supplied by Stefan and are in `static/`; check the rights to them before the site is used for real.
+
 ## Page styling
 
-Colours and fonts are in `.streamlit/config.toml`. Layout is in `style.css`, which targets the keyed containers in `app.py`. Two Streamlit traps: it pulls the next line up under text, so lines can overlap in a tight container, and it sets an image caption's width on the element, so only `!important` changes it.
+Light theme with teal and green: colours in `.streamlit/config.toml`, layout in `style.css`, which targets the keyed containers and `tm-` classes in `app.py`. The home page photos are plain `img` tags so they can carry descriptions, which needs `enableStaticServing`. Fonts are ones Streamlit ships with. Two Streamlit traps: it pulls the next line up under text, so lines can overlap in a tight container, and it sets an image caption's width on the element, so only `!important` changes it.
 
 ## Choices
 

@@ -2,6 +2,7 @@
 import pytest
 import streamlit
 from streamlit.testing.v1 import AppTest
+from streamlit.util import calc_hash
 
 import rag.answer
 import rag.config
@@ -22,7 +23,9 @@ def add_page(monkeypatch, password):
     monkeypatch.setattr(rag.config, "settings", lambda: {"APP_PASSWORD": password})
     app = AppTest.from_file(APP, default_timeout=30)
     app.run()
-    app.sidebar.radio[0].set_value("Add a past job").run()
+    # AppTest.switch_page only knows pages held in files; Streamlit names a page by its address.
+    app._page_hash = calc_hash("add-a-past-job")
+    app.run()
     return app
 
 

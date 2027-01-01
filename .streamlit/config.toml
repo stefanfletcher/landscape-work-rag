@@ -2,6 +2,8 @@
 # Only this laptop can open the page, not others on the same network.
 address = "localhost"
 headless = true
+# Serves static/ (the home page photos) at app/static/.
+enableStaticServing = true
 
 [browser]
 gatherUsageStats = false
@@ -10,22 +12,19 @@ gatherUsageStats = false
 # Hides the developer buttons, such as Deploy. The menu keeps the light and dark choice.
 toolbarMode = "viewer"
 
-# Fonts are the ones Streamlit ships with, so nothing is fetched from elsewhere.
+# Light, with teal and green. The font ships with Streamlit, so nothing is fetched from elsewhere.
+# One theme, so the site looks the same for everyone.
 [theme]
-headingFont = "serif"
+base = "light"
+font = "sans-serif"
+headingFont = "sans-serif"
 baseRadius = "0.6rem"
-buttonRadius = "full"
-
-[theme.light]
-primaryColor = "#2e6b43"
-backgroundColor = "#f6f8f4"
-secondaryBackgroundColor = "#e8eee4"
-textColor = "#1b2a21"
-borderColor = "#cdd7c9"
-
-[theme.dark]
-primaryColor = "#4c8d5c"
-backgroundColor = "#121915"
-secondaryBackgroundColor = "#1c261f"
-textColor = "#e7ede8"
-borderColor = "#314036"
+buttonRadius = "0.5rem"
+primaryColor = "#0f766e"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f0f8f6"
+textColor = "#1c302c"
+borderColor = "#d5e6e1"
+greenColor = "#15803d"
+greenBackgroundColor = "rgba(21, 128, 61, 0.10)"
+greenTextColor = "#14662f"
